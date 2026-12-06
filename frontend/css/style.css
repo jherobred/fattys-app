@@ -1,0 +1,399 @@
+/* Fatty's American Diner: public website styles.
+   Every value here comes from the Figma hi-fi file (read-only): colors, fonts, sizes and animation timings. */
+:root {
+  --red: #c92828;          /* main red (Home, Menu) */
+  --maroon: #760f0f;       /* header on About / Order Now, buttons */
+  --wine: #5c0d0d;         /* dark band behind the Menu hero carousel */
+  --yellow: #feb000;       /* prices, add buttons, active category */
+  --yellow-text: #ffd35c;  /* lighter yellow for small text on red (contrast) */
+  --cream: #f5ecc6;
+  --sand: #e3d8b0;
+  --ink: #2a231e;          /* footer, login panel */
+  --white: #fff;
+  --radius: 16px;
+  --head: 'Anton', Impact, sans-serif;                    /* Figma: Anton (titles) */
+  --body: 'Anybody', 'Trebuchet MS', sans-serif;          /* Figma: Anybody (menu cards, descriptions) */
+  --ui: 'Alumni Sans', 'Arial Narrow', sans-serif;        /* Figma: Alumni Sans (nav, footer, labels) */
+  --ease: cubic-bezier(.42, 0, .58, 1);                   /* Figma "Ease in and out" */
+  --nu: calc(min(100vw, 1512px) / 1512);                  /* one Figma px for the nav bar: shrinks below 1512 px, never grows */
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--body); font-size: 17px; line-height: 1.45; color: var(--ink); background: var(--cream); }
+img { max-width: 100%; height: auto; display: block; }
+[hidden] { display: none !important; }   /* hidden must win over display:grid/flex */
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--head); font-weight: 400; line-height: 1; margin: 0 0 .4em; text-transform: uppercase; }
+button { font: inherit; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip-link { position: absolute; left: -999px; top: 8px; background: var(--yellow); color: var(--ink); padding: 8px 14px; z-index: 300; font-family: var(--ui); }
+.skip-link:focus { left: 8px; }
+.wrap { width: min(1240px, 100% - 32px); margin-inline: auto; }
+
+/* ---------- Loading Page (Figma: after 2500 ms, smart animate 400 ms ease-in-out to Home) ---------- */
+#splash { position: fixed; inset: 0; z-index: 500; background: var(--cream); display: grid; place-items: center;
+  transition: opacity .4s var(--ease), visibility .4s var(--ease); }
+#splash img { width: min(760px, 80vw); height: auto; animation: splash-pop .8s var(--ease) both; }
+#splash.done { opacity: 0; visibility: hidden; }
+#splash.done img { transform: scale(.6) translateY(-30vh); transition: transform .4s var(--ease); }
+@keyframes splash-pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+
+/* ---------- buttons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--head); font-size: 20px;
+  text-transform: uppercase; letter-spacing: .5px; text-decoration: none; border: 0; border-radius: 999px; padding: 10px 28px;
+  cursor: pointer; min-height: 44px; transition: transform .2s var(--ease), filter .2s var(--ease); }
+.btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.btn-maroon { background: var(--maroon); color: var(--cream); }
+.btn-cream { background: var(--cream); color: var(--maroon); }
+.btn-yellow { background: var(--yellow); color: var(--maroon); }
+.btn-outline { background: transparent; color: inherit; border: 2px solid currentColor; }
+
+/* ---------- header (Figma nav: HOME, MENU, ABOUT + ORDER NOW + basket) ---------- */
+#site-header { position: sticky; top: 0; z-index: 50; background: var(--red); color: var(--cream); transition: box-shadow .2s; }
+body.theme-maroon #site-header { background: var(--maroon); }
+#site-header.scrolled { box-shadow: 0 4px 16px rgb(0 0 0 / .25); }
+/* Figma nav bar: 100 px tall, logo at x 59 (PNG includes its glow), links from x 341, Order Now 232 x 56, basket 38 px, 52 px right margin */
+.header-inner { max-width: 1512px; margin-inline: auto; padding: calc(12 * var(--nu)) calc(52 * var(--nu)) 0 calc(59 * var(--nu)); display: flex; align-items: center; gap: calc(73 * var(--nu)); height: calc(100 * var(--nu)); }  /* items centre at y 56 like Figma */
+.brand { align-self: flex-start; margin-top: calc(-14 * var(--nu)); }
+.brand img { width: calc(202 * var(--nu)); height: auto; }
+#main-nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: calc(91 * var(--nu)); }
+#main-nav a { border-bottom-width: 1px !important; }
+/* Figma: Alumni Sans 36 px white, current page bold with a 1 px line 5 px wider than the word on each side */
+#main-nav a { font-family: var(--ui); font-size: calc(36 * var(--nu)); line-height: 1; color: #fff; text-transform: uppercase; text-decoration: none; display: block; padding: 0 calc(5 * var(--nu)); margin: 0 calc(-5 * var(--nu));
+  border-bottom: 2px solid transparent; transition: border-color .2s var(--ease); }
+#main-nav a:hover { border-color: rgb(255 255 255 / .6); }
+#main-nav a[aria-current="page"] { font-weight: 700; border-color: var(--cream); }
+.header-actions { margin-left: auto; display: flex; align-items: center; gap: calc(32 * var(--nu)); }
+.header-actions .btn { width: calc(232 * var(--nu)); height: calc(56 * var(--nu)); min-height: 0; border-radius: calc(24 * var(--nu)); font: 700 calc(36 * var(--nu))/1 var(--ui); padding: 0; }
+body:not(.theme-maroon) .header-actions .btn { background: var(--maroon); color: #fff; }
+body.theme-maroon .header-actions .btn { background: var(--cream); color: var(--maroon); }
+.cart-link { position: relative; color: var(--cream); display: grid; place-items: center; width: calc(38 * var(--nu)); height: calc(38 * var(--nu)); }
+/* Home: the nav sits on top of the hero art (transparent), and turns red once the page scrolls */
+body.home #site-header:not(.scrolled) { background: transparent; }
+body.home .hero { margin-top: calc(-100 * var(--nu)); }
+body.home #site-header:not(.scrolled) .cart-link { color: var(--maroon); }  /* basket sits on the yellow hero blob */
+.basket { width: calc(38 * var(--nu)); height: calc(38 * var(--nu)); background: currentColor; -webkit-mask: url(../img/figma/basket.webp) center / contain no-repeat; mask: url(../img/figma/basket.webp) center / contain no-repeat; }
+.cart-count { position: absolute; top: -6px; right: -8px; background: var(--cream); color: var(--maroon); font: 700 max(11px, calc(15 * var(--nu))) var(--ui);
+  min-width: max(15px, calc(20 * var(--nu))); height: max(15px, calc(20 * var(--nu))); border-radius: 10px; display: grid; place-items: center; padding: 0 4px; transition: transform .25s var(--ease); }
+.cart-count.bump { transform: scale(1.4); }
+.nav-toggle { display: none; background: none; border: 0; color: var(--cream); width: 44px; height: 44px; cursor: pointer; }
+.bars, .bars::before, .bars::after { display: block; width: 26px; height: 3px; background: currentColor; border-radius: 2px; position: relative; content: ''; }
+.bars::before { position: absolute; top: -8px; } .bars::after { position: absolute; top: 8px; }
+
+/* checkered strip used across Figma (ELEMENTS) */
+.checker { height: 101px; background: repeating-conic-gradient(var(--cream) 0 25%, var(--red) 0 50%) 50.5px 0 / 101px 101px; }  /* two rows of 50.5 px squares */
+
+/* ---------- HOME ---------- */
+/* Home hero: at most the Figma 1512 px; wider screens get side strips in the image's edge colours */
+.hero { position: relative; overflow: hidden;
+  background: linear-gradient(90deg, #8c1111 50%, transparent 50%), linear-gradient(#feb000 0 415px, #891211 415px); }
+.hero img { width: 100%; max-width: 1512px; height: auto; margin-inline: auto; }
+
+/* Featured section, copied from the Figma Home frame (section 1512 x 1329 px).
+   --u is one Figma pixel, so every size below is calc(<figma px> * var(--u)) and the whole block scales with the page. */
+.featured { container-type: inline-size; position: relative; aspect-ratio: 1512 / 1329; max-height: 1329px; width: 100%; overflow: hidden; color: var(--cream);
+  background: radial-gradient(circle at 50% 45%, var(--red) 0%, #8f1414 72%); }
+.featured > * { --u: calc(min(100cqw, 1512px) / 1512); margin-left: calc((100cqw - min(100cqw, 1512px)) / 2); }
+.title-stars { margin-left: 0 !important; position: absolute; top: calc(92 * var(--u)); left: 0; right: 0; text-align: center; margin: 0;
+  font-size: calc(127 * var(--u)); line-height: 1; }
+.title-stars::before, .title-stars::after { content: '★'; font-size: .62em; margin: 0 .35em; vertical-align: .18em; }
+/* Figma "Featured Carousel" component: 1330 x 960, placed at (125, 285) in the section */
+.carousel { position: absolute; left: calc(125 * var(--u)); top: calc(285 * var(--u)); width: calc(1330 * var(--u)); height: calc(960 * var(--u)); }
+.carousel img, .carousel .tile { position: absolute; max-width: none; }
+/* The three orange/yellow tiles never move (PNG includes ~4 px of texture bleed per side) */
+.tile.t-left   { left: calc(106 * var(--u)); top: calc(39 * var(--u)); width: calc(457 * var(--u)); z-index: 1; }
+.tile.t-right  { left: calc(689 * var(--u)); top: calc(32 * var(--u)); width: calc(457 * var(--u)); z-index: 1; }
+.tile.t-center { left: calc(404 * var(--u)); top: calc(-2 * var(--u)); width: calc(456 * var(--u)); z-index: 3; }
+/* Each food image moves between its own left / center / right spot (values per item are set from JS).
+   Figma: smart animate, 250 ms, ease in and out. Side copies are faded and blurred. */
+.f-item { width: calc(var(--w) * var(--u)); height: auto; z-index: 2; cursor: pointer; opacity: 0;
+  transition: left .25s var(--ease), top .25s var(--ease), opacity .25s var(--ease), filter .25s var(--ease); }
+.f-item.pos-center { left: calc(var(--cl) * var(--u)); top: calc(var(--ct) * var(--u)); opacity: 1; z-index: 4; cursor: default; }
+.f-item.pos-left   { left: calc(var(--ll) * var(--u)); top: calc(var(--lt) * var(--u)); opacity: var(--so); filter: blur(calc(var(--sb) * var(--u))); }
+.f-item.pos-right  { left: calc(var(--rl) * var(--u)); top: calc(var(--rt) * var(--u)); opacity: var(--so); filter: blur(calc(var(--sb) * var(--u))); }
+.f-item:not([class*="pos-"]) { left: calc(var(--cl) * var(--u)); top: calc(var(--ct) * var(--u)); }
+/* Cream triangle arrows, 44 x 38.75 */
+/* (Featured arrows) */
+.carousel .arrow { position: absolute; top: calc(352 * var(--u)); width: calc(44 * var(--u)); height: calc(39 * var(--u)); min-width: 24px; min-height: 24px;
+  padding: 0; background: none; border: 0; color: var(--cream); cursor: pointer; z-index: 5; transition: transform .2s var(--ease); }
+.arrow:hover { transform: scale(1.15); }
+.arrow svg { width: 100%; height: 100%; display: block; }
+.carousel .arrow.prev { left: calc(-44 * var(--u)); } .carousel .arrow.next { left: calc(1274 * var(--u)); top: calc(354.5 * var(--u)); }
+/* Caption box: #760F0F, 1035 x 219 at (106, 747) in the carousel; text box inset 49 px (939 wide) */
+.f-caption { position: absolute; left: calc(106 * var(--u)); top: calc(747 * var(--u)); width: calc(1035 * var(--u)); min-height: calc(219 * var(--u));
+  background: var(--maroon); border-radius: calc(24 * var(--u)); padding: calc(22.5 * var(--u)) calc(49 * var(--u)); text-align: center; z-index: 5; }
+.f-caption h3 { font-size: max(22px, calc(56 * var(--u))); line-height: 1.2; margin: 0 0 calc(10 * var(--u)); }
+.f-caption p { font-size: max(13px, calc(24 * var(--u))); line-height: 1.25; margin: 0; }
+.fade-swap { animation: fade-swap .25s var(--ease); }
+@keyframes fade-swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Partner With Us, from the Figma Home frame (section 1512 x 987, yellow panel from x 862). Same --u scaling as Featured. */
+.partner { container-type: inline-size; position: relative; aspect-ratio: 1512 / 987; max-height: 987px; width: 100%; overflow: hidden;
+  background: linear-gradient(90deg, var(--maroon) 50%, var(--yellow) 50%); }  /* side gutters on screens wider than 1512 */
+.partner > * { --u: calc(min(100cqw, 1512px) / 1512); margin-left: calc((100cqw - min(100cqw, 1512px)) / 2); }
+.partner > img { position: absolute; left: 0; top: 0; width: calc(862 * var(--u)); height: 100%; object-fit: cover; }
+.partner-panel { position: absolute; left: calc(862 * var(--u)); top: 0; right: 0; bottom: 0; background: var(--yellow); color: var(--maroon); }
+/* "Franchise Content": 554 wide at (48, 228) in the panel, vertical, gap 40 */
+.partner-content { position: absolute; left: calc(48 * var(--u)); top: calc(228 * var(--u)); width: calc(554 * var(--u));
+  display: flex; flex-direction: column; align-items: center; gap: calc(40 * var(--u)); text-align: center; }
+.partner-panel h2 { font-size: calc(148 * var(--u)); line-height: .92; margin: 0; text-shadow: calc(7 * var(--u)) calc(7 * var(--u)) 0 #f5edc7; }
+.partner-panel .dots { display: flex; align-items: center; gap: calc(14 * var(--u)); height: calc(30 * var(--u)); }
+.partner-panel .dots i { width: calc(20 * var(--u)); aspect-ratio: 1; background: var(--maroon); -webkit-mask: url(../img/figma/sparkle.webp) center / contain no-repeat; mask: url(../img/figma/sparkle.webp) center / contain no-repeat; }
+.partner-panel .dots i:nth-child(2) { width: calc(30 * var(--u)); }
+/* CTA: radius 56, 4 px cream border, padding 26 48 26 56, gap 20, hard 10 px #5C0D0D shadow; label Anton 56 */
+.partner-panel .btn { font: 400 calc(56 * var(--u))/1.5 var(--head); padding: calc(26 * var(--u)) calc(48 * var(--u)) calc(26 * var(--u)) calc(56 * var(--u));
+  gap: calc(20 * var(--u)); border: calc(4 * var(--u)) solid var(--cream); border-radius: calc(56 * var(--u)); box-shadow: 0 calc(10 * var(--u)) 0 #5c0d0d; }
+.partner-panel .btn svg { width: calc(44 * var(--u)); height: calc(44 * var(--u)); }
+/* Sparkles: cream 4-point stars (Figma 64 px at panel (498, 80) and 40 px at (43, 870)) */
+.sparkle { position: absolute; background: var(--cream); -webkit-mask: url(../img/figma/sparkle.webp) center / contain no-repeat; mask: url(../img/figma/sparkle.webp) center / contain no-repeat;; }
+.sparkle.s1 { width: calc(64 * var(--u)); height: calc(64 * var(--u)); left: calc(498 * var(--u)); top: calc(80 * var(--u)); }
+.sparkle.s2 { width: calc(40 * var(--u)); height: calc(40 * var(--u)); left: calc(43 * var(--u)); top: calc(870 * var(--u)); }
+@keyframes twinkle { 0%, 100% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(.7) rotate(20deg); opacity: .6; } }
+
+/* ---------- MENU ---------- */
+/* Menu top, copied from the Figma "Menu – Full Menu" frame from y 100 (under the nav) to y 982: 1512 x 882.
+   Red gap, checker (y 126), dark band #5B0C0C (y 227, 654 tall), checker (y 881). --u = one Figma px. */
+.menu-hero { container-type: inline-size; position: relative; aspect-ratio: 1512 / 882; max-height: 882px; width: 100%; background: var(--red); color: var(--cream); overflow: hidden; }
+.menu-hero > * { --u: calc(min(100cqw, 1512px) / 1512); margin-left: calc((100cqw - min(100cqw, 1512px)) / 2); position: absolute; }
+.menu-hero .checker, .menu-hero .band { margin-left: 0; }
+.menu-hero .checker { left: 0; right: 0; height: calc(101 * var(--u)); background-size: calc(101 * var(--u)) calc(101 * var(--u)); }
+.menu-hero .checker.top { top: calc(26 * var(--u)); background-position: calc(45.5 * var(--u)) 0; }
+.menu-hero .checker.bottom { top: calc(781 * var(--u)); background-position: calc(41.5 * var(--u)) 0; }
+.menu-hero .band { left: 0; right: 0; top: calc(127 * var(--u)); height: calc(654 * var(--u)); background: #5b0c0c; }
+/* cream notches poking out over the lower checker */
+.menu-hero .notch { top: calc(699.7 * var(--u)); width: calc(75 * var(--u)); height: calc(104 * var(--u)); background: var(--cream); }
+.menu-hero .notch.l { left: calc(78 * var(--u)); clip-path: polygon(100% 0, 100% 100%, 0 50%); }
+.menu-hero .notch.r { left: calc(1364 * var(--u)); clip-path: polygon(0 0, 0 100%, 100% 50%); }
+.menu-hero .band ~ .checker { z-index: 0; }
+/* four "TASTY" words: Anton 320, #FEB000 at 16 % */
+.menu-hero .tasty { font: 400 calc(320 * var(--u))/1 var(--head); color: rgb(254 176 0 / .16); white-space: nowrap; pointer-events: none; }
+.menu-hero .t1 { left: calc(95 * var(--u)); top: calc(var(--ty) + 67 * var(--u)); } .menu-hero .t2 { left: calc(831 * var(--u)); top: calc(var(--ty) + 67 * var(--u)); }
+.menu-hero .t3 { left: calc(106 * var(--u)); top: calc(var(--ty) + 366 * var(--u)); } .menu-hero .t4 { left: calc(842 * var(--u)); top: calc(var(--ty) + 366 * var(--u)); }
+.menu-hero { --ty: calc(86.5 * min(100cqw, 1512px) / 1512); }  /* Figma's text box puts the letter tops 86.5 px lower than the browser does */
+/* yellow starbursts and cream stars */
+.menu-hero .burst { background: var(--yellow); -webkit-mask: url(../img/figma/starburst.svg) center / 100% 100% no-repeat; mask: url(../img/figma/starburst.svg) center / 100% 100% no-repeat; }
+.menu-hero .burst.b1 { left: calc(564 * var(--u)); top: calc(354 * var(--u)); width: calc(154 * var(--u)); height: calc(180 * var(--u)); }
+.menu-hero .burst.b2 { left: calc(1397 * var(--u)); top: calc(165 * var(--u)); width: calc(104 * var(--u)); height: calc(121 * var(--u)); z-index: 3; }
+.menu-hero .star { background: var(--cream); z-index: 3; -webkit-mask: url(../img/figma/star.svg) center / 100% 100% no-repeat; mask: url(../img/figma/star.svg) center / 100% 100% no-repeat; }
+.menu-hero .star.s1 { left: calc(732 * var(--u)); top: calc(247 * var(--u)); width: calc(90.4 * var(--u)); height: calc(85.5 * var(--u)); }
+.menu-hero .star.s2 { left: calc(764 * var(--u)); top: calc(626 * var(--u)); width: calc(64.5 * var(--u)); height: calc(61 * var(--u)); }
+/* "Menu Hero Carousel" component: 1430 x 640 at (71, 165). Each sticker has its own Figma box; smart animate 450 ms. */
+.menu-hero .hero-carousel { left: calc(71 * var(--u)); top: calc(165 * var(--u)); width: calc(1430 * var(--u)); height: calc(640 * var(--u)); z-index: 2; }
+.menu-hero .slide { position: absolute; max-width: none; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
+  opacity: 0; transform: scale(.96); transition: opacity .45s var(--ease), transform .45s var(--ease); }
+.menu-hero .slide.active { opacity: 1; transform: none; }
+.menu-hero .arrow { position: absolute; top: calc(291.2 * var(--u)); width: calc(44 * var(--u)); height: calc(58.8 * var(--u)); min-width: 20px; min-height: 26px;
+  padding: 0; background: none; border: 0; color: var(--cream); cursor: pointer; z-index: 4; transition: transform .2s var(--ease); }
+.menu-hero .arrow.prev { left: calc(-44 * var(--u)); } .menu-hero .arrow.next { left: calc(1378 * var(--u)); }
+/* BUY NOW: 491 x 131 at (150, 534), radius 16, label Anton 64 #760F0F */
+.menu-hero .buy { left: calc(150 * var(--u)); top: calc(534 * var(--u)); width: calc(491 * var(--u)); height: calc(131 * var(--u)); padding: 0; z-index: 4;
+  border-radius: calc(16 * var(--u)); font: 400 calc(64 * var(--u))/1 var(--head); }
+
+.menu-page { background: #9a2424; color: var(--cream); padding: 0 0 80px; position: relative; }
+.menu-title { container-type: inline-size; position: relative; aspect-ratio: 1512 / 518; max-height: 518px; width: 100%; background: var(--red); overflow: hidden; }
+.menu-title > * { --u: calc(min(100cqw, 1512px) / 1512); margin-left: calc((100cqw - min(100cqw, 1512px)) / 2); }
+.menu-title svg { margin-left: 0; position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Figma: MENU, Anton 128, white, black 25 % shadow (7, 10); letter tops at y 148 of this block */
+.menu-title h1 { margin-left: 0; position: absolute; left: 0; right: 0; top: calc(142 * var(--u)); text-align: center; font-size: calc(128 * var(--u)); color: var(--white);
+  text-shadow: calc(7 * var(--u)) calc(10 * var(--u)) 0 rgb(0 0 0 / .25); margin: 0; }
+/* Figma: rail at x 40 (104 wide), sections from x 261 to 1382 */
+.menu-layout { display: grid; grid-template-columns: 104px minmax(0, 1121px); column-gap: clamp(24px, 7.7vw, 117px); max-width: 1512px; margin: 0 auto;
+  padding: 0 clamp(16px, 8.6vw, 130px) 0 clamp(16px, 2.6vw, 40px); }
+
+/* Category Tab (Figma component): icon only -> hover shows a pill with the label -> active is yellow */
+.rail { position: sticky; top: 110px; align-self: start; background: var(--cream); border-radius: 26px; padding: 5.5px 12px; display: grid; gap: 0; z-index: 6; }  /* Figma: 104 x 476, radius 26 */
+.rail a { position: relative; display: flex; align-items: center; gap: 17px; height: 93px; width: 80px; padding: 0 17px; border-radius: 16px; text-decoration: none;
+  color: var(--maroon); font: 400 22px var(--head); text-transform: uppercase; padding-left: 17px; overflow: hidden; white-space: nowrap;
+  transition: width .25s var(--ease), background-color .25s var(--ease); }
+.rail .ico { flex: none; width: 46px; height: 46px; background: #5b0c0c; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.rail a:hover, .rail a:focus-visible { width: 220px; background: var(--sand); box-shadow: 0 6px 14px rgb(0 0 0 / .25); }
+.rail a.active { background: var(--yellow); }
+.cat-title { display: flex; align-items: center; gap: 26px; font-size: clamp(40px, 4.2vw, 64px); margin: 12px 0 54px; scroll-margin-top: 110px; color: var(--cream); }
+.cat-title::after { content: ''; flex: 1; height: 3px; background: rgb(245 236 198 / .45); }
+.menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 65px; grid-auto-rows: minmax(530px, auto); }  /* cards 529 wide, rows 570 apart */
+.menu-card { display: flex; flex-direction: column; gap: 16px; opacity: 0; transform: translateY(24px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+.menu-card.in { opacity: 1; transform: none; }
+.menu-card .photo { background: var(--cream); border-radius: 24px; overflow: hidden; position: relative; box-shadow: 0 8px 0 rgb(0 0 0 / .15); transition: transform .25s var(--ease); }
+.menu-card:hover .photo { transform: translateY(-4px) rotate(-.6deg); }
+.menu-card .photo img { width: 100%; aspect-ratio: 529 / 332; object-fit: contain; }
+.menu-card .info { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; gap: 12px; }
+.menu-card h3 { font-family: var(--body); font-weight: 700; text-transform: none; font-size: clamp(22px, 2vw, 30px); margin: 0; line-height: 1; }
+.menu-card .price { color: var(--yellow-text); font-weight: 600; font-size: clamp(20px, 1.7vw, 26px); display: block; margin-top: 4px; }
+.menu-card .desc { padding: 0 8px; margin: 0; font-size: clamp(16px, 1.4vw, 21px); line-height: 1.4; }
+.add-btn { flex: none; width: 56px; height: 56px; border-radius: 28px; border: 0; background: var(--yellow); color: var(--maroon);
+  font-size: 34px; font-weight: 800; cursor: pointer; line-height: 1; transition: transform .2s var(--ease); }
+.add-btn:hover { transform: scale(1.1) rotate(90deg); }
+
+/* ---------- ABOUT ---------- */
+.about-hero { background: radial-gradient(circle at 30% 50%, var(--red), #6e1010 80%); color: var(--cream); display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; overflow: hidden; }
+.about-hero .copy { padding: 48px 0 48px 8vw; }
+.about-hero .copy img { width: min(560px, 100%); animation: float 5s var(--ease) infinite; }
+.about-hero .copy p { font-size: 18px; max-width: 520px; }
+.about-hero > img { width: 100%; height: 100%; object-fit: cover; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.journey { background: radial-gradient(circle at 50% 30%, #a51c1c, #3c0707 90%); color: var(--cream); padding: 70px 0 90px; }
+.journey h2 { text-align: center; color: var(--yellow); font-size: clamp(48px, 6vw, 96px); margin-bottom: 50px; }
+.timeline { position: relative; width: min(1100px, 100% - 32px); margin: 0 auto; display: grid; gap: 60px; }
+.timeline::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgb(245 236 198 / .5); }
+.stop { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; }
+.stop h3 { font-size: clamp(40px, 4.5vw, 72px); text-transform: none; margin-bottom: 10px; }
+.stop .meta { display: grid; gap: 4px; font-size: 19px; }
+.stop .meta span::before { content: '● '; color: var(--yellow); }
+.stop .year { justify-self: center; width: 92px; height: 92px; border-radius: 50%; background: var(--yellow); color: var(--ink); display: grid; place-items: center;
+  font: 400 24px var(--head); border: 4px solid #e7a100; box-shadow: 0 6px 16px rgb(0 0 0 / .35); z-index: 1; }
+.stop img { border-radius: 16px; border: 4px solid #2b1a14; box-shadow: 0 10px 24px rgb(0 0 0 / .4); aspect-ratio: 1.4; object-fit: cover; width: 100%; }
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* scrolling strip "FRESH · HOT · FATTY" */
+.marquee { background: var(--yellow); color: var(--maroon); overflow: hidden; white-space: nowrap; font: 400 clamp(24px, 2.4vw, 36px) var(--head); padding: 8px 0; }
+.marquee .track { display: inline-block; animation: marquee 18s linear infinite; }
+.marquee span { margin-right: 48px; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+.mv { display: grid; grid-template-columns: 1fr 1fr; background: var(--cream); gap: 8px; }
+.mv .text { background: radial-gradient(circle at 40% 40%, var(--red), #7d1212 90%); color: var(--cream); padding: 10vw 7vw; display: flex; flex-direction: column; justify-content: center; }
+.mv h2 { font-size: clamp(48px, 6vw, 96px); }
+.mv h2 em { font-style: normal; color: var(--yellow); }
+.mv p { font-size: clamp(16px, 1.4vw, 21px); max-width: 520px; margin: 0; }
+.mv img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- ORDER NOW (Figma: map with burger pins + branch cards) ---------- */
+.order-now { display: grid; grid-template-columns: 1fr 460px; min-height: calc(100vh - 84px); background: var(--cream); }
+#map { min-height: 520px; background: #e5dfc0; z-index: 1; }
+.order-panel { padding: 22px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; max-height: calc(100vh - 84px); }
+.toggle-row { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.toggle-row span { font: 400 20px var(--head); text-transform: uppercase; padding: 10px; border-radius: 6px; border: 2px solid var(--ink); background: var(--yellow); color: var(--ink); text-align: center; }
+.branch-card { background: #fffbef; border: 2px solid var(--sand); border-radius: 14px; padding: 26px 22px; transition: border-color .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease); cursor: pointer; }
+.branch-card:hover, .branch-card.focus { border-color: var(--red); transform: translateY(-2px); box-shadow: 0 8px 18px rgb(0 0 0 / .12); }
+.branch-card h3 { font-size: 28px; text-transform: none; margin-bottom: 8px; }
+.branch-card p { margin: 0 0 6px; font-size: 15px; }
+.branch-card .btn { font-size: 18px; padding: 6px 20px; min-height: 38px; margin-top: 8px; }
+.pin { width: 44px; height: 44px; border-radius: 50%; background: var(--red); border: 3px solid var(--white); box-shadow: 0 4px 10px rgb(0 0 0 / .35);
+  display: grid; place-items: center; transition: transform .2s var(--ease); }
+.pin:hover, .pin.active { transform: scale(1.2); }
+.pin span { width: 24px; height: 24px; background: var(--yellow); -webkit-mask: url(../img/figma/icon-burgers.webp) center / contain no-repeat; mask: url(../img/figma/icon-burgers.webp) center / contain no-repeat; }
+.checkout h2 { font-size: 30px; color: var(--maroon); margin: 0; }
+.cart-line { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--sand); }
+.cart-line img { width: 64px; height: 48px; object-fit: contain; background: var(--white); border-radius: 8px; }
+.cart-line .note { grid-column: 2 / -1; font-size: 14px; padding: 6px 10px; min-height: 36px; }
+.stepper { display: inline-flex; align-items: center; gap: 6px; }
+.stepper button { width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--ink); background: var(--white); font-size: 20px; cursor: pointer; }
+.stepper output { min-width: 24px; text-align: center; font-weight: 700; }
+.total-row { display: flex; justify-content: space-between; font: 400 30px var(--head); }
+.field { display: grid; gap: 5px; margin-bottom: 14px; }
+.field label, .field legend { font-family: var(--ui); font-weight: 700; font-size: 19px; }
+.field .hint { font-size: 14px; color: #5d524a; margin: 0; }
+fieldset { border: 0; padding: 0; margin: 0 0 14px; }
+.choice { display: flex; gap: 10px; align-items: center; min-height: 40px; font-size: 16px; }
+.choice input { width: 20px; height: 20px; accent-color: var(--red); flex: none; }
+input[type=text], input[type=email], input[type=tel], input[type=password], select, textarea, input[type=file] {
+  font: inherit; font-size: 16px; width: 100%; padding: 10px 12px; border: 2px solid var(--sand); border-radius: 10px; background: var(--white); color: var(--ink); min-height: 46px; }
+input:focus, select:focus, textarea:focus { border-color: var(--maroon); outline: none; }
+.form-msg { font-weight: 700; margin: 8px 0 0; }
+.form-msg.error { color: var(--red); }
+.empty { padding: 18px; text-align: center; color: #5d524a; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--maroon); text-decoration: underline; cursor: pointer; font-weight: 700; }
+.leaflet-container { font-family: var(--body); }
+
+/* ---------- LOGIN (Figma: split screen, role tabs) ---------- */
+.login { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+.login .side { background: var(--ink); color: var(--cream); position: relative; overflow: hidden; }
+.login .side img.photo { width: 100%; height: 100%; object-fit: cover; opacity: .9; }
+.login .side img.logo { position: absolute; top: 40px; left: 40px; width: 220px; }
+.login .form-side { background: var(--white); display: grid; place-items: center; position: relative; padding: 40px 24px; }
+.login .back { position: absolute; top: 32px; right: 40px; font: 700 18px var(--ui); text-decoration: none; }
+.login form { width: min(420px, 100%); font-family: var(--ui); }
+.login h1 { font-size: 52px; color: var(--ink); margin-bottom: 8px; }
+.login .sub { font-size: 20px; color: #5f564d; margin: 0 0 22px; }
+.role-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #f7ecc9; border-radius: 10px; padding: 4px; margin-bottom: 22px; }
+.role-tabs button { border: 0; background: none; padding: 10px; border-radius: 8px; font: 700 18px var(--ui); cursor: pointer; color: var(--ink); transition: background-color .2s var(--ease), color .2s var(--ease); }
+.role-tabs button[aria-selected="true"] { background: var(--ink); color: var(--cream); }
+.login .row { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 18px; font-size: 17px; }
+.login .row label { display: flex; gap: 8px; align-items: center; }
+.login .submit { width: 100%; border-radius: 10px; background: var(--ink); color: var(--cream); font: 700 20px var(--ui); text-transform: none; }
+.login .note { color: #5f564d; font-size: 16px; margin-top: 18px; }
+
+/* ---------- footer (Figma: Footer component) ---------- */
+#site-footer { background: #2a241e; color: var(--cream); padding: 72px 96px 48px; font-family: var(--ui); }
+/* Figma Footer: padding 72 96 48, Footer Top (Brand 728 fill + two 200 px columns), divider, Footer Bottom 64 tall */
+.footer-inner { max-width: 1320px; margin-inline: auto; display: flex; gap: 96px; }
+.footer-brand { flex: 1; display: flex; flex-direction: column; gap: 24px; }
+.footer-brand img { width: 472px; height: auto; }
+.footer-brand p { font-size: 36px; font-weight: 600; line-height: 1.2; margin: 0; }
+.socials { display: flex; gap: 24px; }
+.socials a { width: 47px; height: 55px; display: grid; place-items: center; transition: transform .2s var(--ease); }
+.socials svg { width: 42px; height: 42px; }
+.socials a:hover { transform: translateY(-3px); }
+.footer-cols { display: flex; gap: 0 96px; }
+.footer-cols > div { width: 200px; }
+.footer-cols h2 { font: 600 48px/1.2 var(--ui); color: #fff; margin: 0 0 18px; }
+.footer-cols ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+.footer-cols a, .footer-cols span { text-decoration: none; font-size: 32px; line-height: 1.19; }
+.footer-bottom a, .footer-bottom span { text-decoration: none; font-size: 28px; }
+.footer-cols a:hover, .footer-bottom a:hover { text-decoration: underline; }
+.footer-bottom { max-width: 1320px; margin: 48px auto 0; padding-top: 48px; border-top: 2px solid rgb(245 236 198 / .3);
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.footer-bottom p { margin: 0; display: flex; gap: 40px; align-items: center; font-size: 28px; line-height: 1.2; }
+.login-dot { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--yellow); background: var(--maroon); color: var(--cream); display: grid; place-items: center; transition: transform .2s var(--ease); }
+.login-dot:hover { transform: scale(1.08); }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 160%); background: var(--ink); color: var(--cream); padding: 14px 22px;
+  border-radius: 12px; font: 700 18px var(--ui); z-index: 400; transition: transform .25s var(--ease); max-width: calc(100% - 32px); }
+.toast.show { transform: translate(-50%, 0); }
+.toast.error { background: var(--red); }
+
+/* ---------- tablet ---------- */
+@media (max-width: 1100px) {
+  .order-now { grid-template-columns: 1fr; }
+  #map { min-height: 360px; }
+  .order-panel { max-height: none; }
+}
+@media (max-width: 900px) {
+  .nav-toggle { display: grid; place-items: center; order: 3; }
+  #main-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--maroon); }
+  #main-nav.open { display: block; animation: fade-swap .2s var(--ease); }
+  #main-nav ul { flex-direction: column; gap: 0; padding: 8px 16px 16px; }
+  #main-nav a { display: block; padding: 12px 0; margin: 0; font-size: 28px; }
+  .header-inner { padding: 0 16px; height: 84px; gap: 20px; }
+  .header-actions { gap: 20px; }
+  .header-actions .btn { width: 160px; height: 44px; font-size: 26px; border-radius: 18px; }
+  .cart-link, .basket { width: 34px; height: 34px; }
+  .brand { align-self: center; margin-top: 0; }
+  body.home .hero { margin-top: -84px; }
+  #site-footer { padding: 48px 24px 32px; }
+  .footer-inner { flex-wrap: wrap; gap: 40px; }
+  .footer-brand img { width: 300px; }
+  .partner, .about-hero, .mv, .login { grid-template-columns: 1fr; }
+  .mv .text { order: -1; }
+  .login .side { height: 220px; }
+  .menu-grid { grid-template-columns: 1fr; }
+  .stop { grid-template-columns: 1fr; gap: 16px; text-align: center; }
+  .stop .meta { justify-items: center; }
+  .timeline::before { display: none; }
+  .about-hero .copy { padding: 40px 24px; }
+}
+/* ---------- phone ---------- */
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .brand img { width: 130px; }
+  #main-nav a { font-size: 28px; }
+  .header-actions .btn { display: none; }
+  .checker { height: 36px; background-size: 36px 36px; background-position: 18px 0; }
+  .featured { aspect-ratio: 1512 / 1600; max-height: none; }   /* extra room so the caption text (kept readable) fits below the tiles */
+  .menu-layout { grid-template-columns: 1fr; }
+  .rail { top: 76px; display: flex; overflow-x: auto; margin-top: 16px; }
+  .rail a { flex: none; }
+  .rail a:hover { width: 80px; }
+  .footer-cols { gap: 24px 40px; flex-wrap: wrap; }
+  .footer-cols h2 { font-size: 36px; }
+  .footer-brand img { width: 220px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .menu-card, .reveal { opacity: 1; transform: none; }
+}

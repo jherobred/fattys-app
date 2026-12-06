@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fatty's American Diner | Smash Burgers</title>
+  <meta name="description" content="Authentic American smash burgers, fries and milkshakes from General Trias and Taguig. Order for pickup or partner with us.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Anybody:wght@400;600;700&family=Alumni+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="home">
+  <!-- Figma "Loading Page": shown once per visit, then fades to Home after 2.5 s -->
+  <div id="splash" aria-hidden="true"><img src="img/figma/logo-full.webp" alt="" width="1067" height="572"></div>
+
+  <header id="site-header"></header>
+
+  <main id="main">
+    <section class="hero" aria-label="Welcome">
+      <h1 class="sr-only">Fatty's American Diner: savory smash burgers</h1>
+      <img src="img/figma/hero.webp" alt="Savory: a Fatty's smash burger with melted cheese, pickles and grilled onions" width="1512" height="889">
+    </section>
+    <div class="checker" aria-hidden="true"></div>
+
+    <section class="featured" aria-labelledby="featured-title">
+      <h2 id="featured-title" class="title-stars">Featured Items</h2>
+      <div class="carousel" aria-roledescription="carousel">
+        <img class="tile t-left" src="img/figma/tile-left.webp" alt="" width="457" height="671">
+        <img class="tile t-right" src="img/figma/tile-right.webp" alt="" width="457" height="670">
+        <img class="tile t-center" src="img/figma/tile-center.webp" alt="" width="456" height="667">
+        <div id="stage"></div>
+        <button class="arrow prev" id="prev" aria-label="Previous item"><svg viewBox="0 0 44 38.75" aria-hidden="true"><path fill="currentColor" d="M0 19.4 44 0v38.75z"/></svg></button>
+        <button class="arrow next" id="next" aria-label="Next item"><svg viewBox="0 0 44 38.75" aria-hidden="true"><path fill="currentColor" d="M44 19.4 0 0v38.75z"/></svg></button>
+        <div class="f-caption" id="caption" aria-live="polite"></div>
+      </div>
+    </section>
+    <div class="checker" aria-hidden="true"></div>
+
+    <section class="partner" aria-labelledby="partner-title">
+      <img src="img/food-truck.jpg" alt="A smiling crew member in front of the red Fatty's food truck" width="862" height="978" loading="lazy">
+      <div class="partner-panel">
+        <span class="sparkle s1" aria-hidden="true"></span><span class="sparkle s2" aria-hidden="true"></span>
+        <div class="partner-content">
+          <h2 id="partner-title">Partner<br>With Us</h2>
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <!-- Franchise inquiries use the team's published Google Form (no franchise page in the Figma yet) -->
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSd7Q-jfGZuS0AFnHw1dzUR5p-AO2Qs05j0RhaEbeGUK1_c0dw/viewform"
+             class="btn btn-maroon" target="_blank" rel="noopener">Inquire Now <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="js/common.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    // ---- Loading Page: once per browser session, 2500 ms then a 400 ms ease-in-out fade (Figma timings)
+    const splash = document.getElementById('splash');
+    if (sessionStorage.getItem('fattys-splash')) splash.remove();
+    else {
+      sessionStorage.setItem('fattys-splash', '1');
+      const wait = matchMedia('(prefers-reduced-motion: reduce)').matches ? 600 : 2500;
+      setTimeout(() => { splash.classList.add('done'); setTimeout(() => splash.remove(), 450); }, wait);
+    }
+
+    // ---- Featured Items carousel. Items = the "What's New" category, loaded from MySQL through /api/menu.
+    // Tiles stay still. Each food image has its own left / center / right spot measured in the Figma
+    // component (x, y in Figma px), and moving the pos-* class lets CSS animate it (smart animate, 250 ms).
+    // so = side opacity, sb = side blur. title/text = the caption written in the Figma carousel (it differs from the menu card text).
+    const FEATURED = {
+      'XL Hot Honey Chicken Sandwich': { src: 'img/figma/featured-chicken.webp', w: 587, c: [339, 41], l: [25, 87], r: [639, 81], so: .52, sb: 1.5,
+        title: 'XL Hot Honey Chicken Sandwich', text: 'Crispy fried chicken glazed in hot honey and topped with tangy pickles on a toasted bun.' },
+      'Mozzarella Sticks':             { src: 'img/figma/featured-mozzarella.webp', w: 721, c: [276, 98], l: [22, 137], r: [508, 118], so: .38, sb: 4,
+        title: 'Mozzarella Sticks', text: 'Golden, crunchy sticks with gooey melted mozzarella, served with a spicy dipping sauce.' },
+      'Cheesy Jalapeño Bombs':         { src: 'img/figma/featured-jalapeno.webp', w: 571, c: [361, 46], l: [53, 66], r: [696, 92], so: .38, sb: 4,
+        title: 'Crispy Cheese Sticks', text: 'Breaded and fried until golden, packed with stretchy melted cheese in a crunchy basket.' }
+    };
+    const spot = item => FEATURED[item.item_name] ||
+      { ...FEATURED['XL Hot Honey Chicken Sandwich'], src: item.image_path, title: item.item_name, text: item.description };
+    let items = [], index = 0;
+    const stage = document.getElementById('stage'), caption = document.getElementById('caption');
+
+    function render() {
+      const n = items.length;
+      [...stage.children].forEach((el, i) => {
+        const offset = (i - index + n) % n;                 // 0 = center, 1 = right, n-1 = left
+        el.className = 'f-item' + (offset === 0 ? ' pos-center' : offset === 1 ? ' pos-right' : offset === n - 1 ? ' pos-left' : '');
+        el.setAttribute('aria-hidden', String(offset !== 0));
+      });
+      const g = spot(items[index]);
+      caption.innerHTML = `<div class="fade-swap"><h3>${esc(g.title)}</h3><p>${esc(g.text)}</p></div>`;
+    }
+    const move = step => { index = (index + step + items.length) % items.length; render(); };
+    document.getElementById('prev').onclick = () => move(-1);
+    document.getElementById('next').onclick = () => move(1);
+    stage.addEventListener('click', e => {                   // clicking a side image brings it to the center
+      if (e.target.classList.contains('pos-left')) move(-1);
+      if (e.target.classList.contains('pos-right')) move(1);
+    });
+
+    api('GET', '/api/menu').then(data => {
+      const newCat = data.categories.find(c => c.category_name === "What's New");
+      items = data.items.filter(i => i.menu_category_id === newCat?.menu_category_id).sort(stickerOrder);
+      if (!items.length) items = data.items.filter(i => i.is_best_seller);
+      stage.innerHTML = items.map(i => {
+        const g = spot(i);
+        return `<img class="f-item" src="${esc(g.src)}" alt="${esc(i.item_name)}" style="--w:${g.w};--cl:${g.c[0]};--ct:${g.c[1]};--ll:${g.l[0]};--lt:${g.l[1]};--rl:${g.r[0]};--rt:${g.r[1]};--so:${g.so};--sb:${g.sb}">`;
+      }).join('');
+      render();
+    }).catch(err => caption.textContent = err.message);
+  </script>
+</body>
+</html>

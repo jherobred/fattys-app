@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign In | Fatty's Franchisee &amp; Admin Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Anybody:wght@400;600;700&family=Alumni+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Figma "Login – Franchisee / Admin" -->
+  <main class="login">
+    <div class="side">
+      <img class="photo" src="img/about/vision.jpg" alt="The Fatty's diner stall at night" width="737" height="965">
+      <img class="logo" src="img/figma/logo-footer.webp" alt="Fatty's American Diner" width="472" height="254">
+    </div>
+    <div class="form-side">
+      <a class="back" href="index.html">← Back to site</a>
+      <form id="login-form" novalidate>
+        <h1>Welcome Back</h1>
+        <p class="sub">Sign in to the Franchisee &amp; Admin portal.</p>
+        <div class="role-tabs" role="tablist" aria-label="Account type">
+          <button type="button" role="tab" aria-selected="true" data-role="Franchisee">Franchisee</button>
+          <button type="button" role="tab" aria-selected="false" data-role="Admin">Admin</button>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required autocomplete="username" placeholder="name@branch.com">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required autocomplete="current-password">
+        </div>
+        <div class="row">
+          <label><input type="checkbox" id="remember"> Remember me</label>
+          <button type="button" class="link-btn" id="forgot" style="color: var(--ink)">Forgot password?</button>
+        </div>
+        <button class="btn submit" type="submit">Sign in</button>
+        <p class="form-msg error" id="login-msg" role="alert"></p>
+        <p class="note">Need access? Contact the commissary admin.</p>
+      </form>
+    </div>
+  </main>
+  <script src="js/common.js"></script>
+  <script>
+    const form = document.getElementById('login-form');
+    const msg = document.getElementById('login-msg');
+    let role = new URLSearchParams(location.search).get('next') === 'admin' ? 'Admin' : 'Franchisee';
+
+    // Franchisee / Admin tabs
+    const tabs = [...document.querySelectorAll('.role-tabs button')];
+    const setRole = r => { role = r; tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.role === r))); };
+    tabs.forEach(t => t.onclick = () => setRole(t.dataset.role));
+    setRole(role);
+
+    // Already logged in? Go straight to the right portal.
+    api('GET', '/api/auth/me').then(({ user }) => {
+      if (user) location.href = user.role === 'Admin' ? 'portal/admin.html' : 'portal/franchisee.html';
+    });
+
+    document.getElementById('forgot').onclick = () => {
+      msg.style.color = 'var(--ink)';
+      msg.textContent = 'Ask the commissary admin to reset your password. They will give you a temporary one.';
+    };
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      msg.style.color = '';
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      try {
+        const r = await api('POST', '/api/auth/login', {
+          email: form.email.value, password: form.password.value, role, remember: document.getElementById('remember').checked });
+        location.href = r.redirect;
+      } catch (err) {
+        msg.textContent = err.message;
+        form.password.value = '';
+        form.password.focus();
+      }
+    });
+  </script>
+</body>
+</html>

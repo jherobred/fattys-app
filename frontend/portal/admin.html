@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Portal | Fatty's American Diner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#view">Skip to content</a>
+  <div class="portal">
+    <aside class="sidebar">
+      <img src="../img/figma/logo-footer.webp" alt="Fatty's American Diner" width="472" height="254">
+      <div class="role">ADMIN PORTAL</div>
+      <nav aria-label="Portal">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#supply">Supply Orders</a>
+        <a href="#customers">Customer Orders</a>
+        <a href="#catalog">Commissary &amp; Menu</a>
+        <a href="#people">Franchisees &amp; Inquiries</a>
+      </nav>
+      <div class="bottom">
+        <button id="logout" type="button">Logout</button>
+      </div>
+    </aside>
+    <main id="view" tabindex="-1"></main>
+  </div>
+  <dialog id="editor"></dialog>
+  <script src="../js/common.js"></script>
+  <script src="../js/portal.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

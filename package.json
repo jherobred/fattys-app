@@ -1,0 +1,20 @@
+{
+  "name": "fattys-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fatty's American Diner website, franchisee portal and admin portal (ICS2608 Group 5)",
+  "main": "server.js",
+  "scripts": {
+    "db:start": "powershell -ExecutionPolicy Bypass -File scripts/db-start.ps1",
+    "db:stop": "powershell -ExecutionPolicy Bypass -File scripts/db-stop.ps1",
+    "seed": "node db/seed.js",
+    "start": "node server.js",
+    "test": "node test/smoke.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.26.1"
+  }
+}

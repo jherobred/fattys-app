@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order Now | Fatty's American Diner</title>
+  <meta name="description" content="Pick a Fatty's branch on the map and order for pickup.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Anybody:wght@400;600;700&family=Alumni+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Leaflet + OpenStreetMap: the map library shown in the Figma Order Now frame -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme-maroon">
+  <header id="site-header"></header>
+  <main id="main" class="order-now">
+    <h1 class="sr-only">Order Now: choose a branch</h1>
+    <div id="map" role="region" aria-label="Map of Fatty's branches"></div>
+    <aside class="order-panel" aria-label="Branches and checkout">
+      <div class="toggle-row"><span>Pick-up</span></div>
+      <div id="branch-list"><p class="empty">Loading branches…</p></div>
+      <div id="checkout" class="checkout" hidden></div>
+    </aside>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/order.js"></script>
+</body>
+</html>

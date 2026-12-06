@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu | Fatty's American Diner</title>
+  <meta name="description" content="Smash burgers, hotdogs, sides and milkshakes with prices.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Anybody:wght@400;600;700&family=Alumni+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main id="main">
+    <!-- Figma "Menu Hero Carousel": arrows change the sticker (smart animate 450 ms, ease in and out). Positions come from Figma. -->
+    <section class="menu-hero" aria-roledescription="carousel" aria-label="Menu highlights">
+      <div class="checker top" aria-hidden="true"></div>
+      <div class="checker bottom" aria-hidden="true"></div>
+      <span class="notch l" aria-hidden="true"></span><span class="notch r" aria-hidden="true"></span>
+      <div class="band" aria-hidden="true"></div>
+      <span class="tasty t1" aria-hidden="true">TASTY</span><span class="tasty t2" aria-hidden="true">TASTY</span>
+      <span class="tasty t3" aria-hidden="true">TASTY</span><span class="tasty t4" aria-hidden="true">TASTY</span>
+      <span class="burst b1" aria-hidden="true"></span>
+      <div class="hero-carousel">
+        <div id="slides"></div>
+        <button class="arrow prev" id="hero-prev" aria-label="Previous highlight"><svg viewBox="0 0 44 58.76" aria-hidden="true"><path fill="currentColor" d="M0 29.38 44 0v58.76z"/></svg></button>
+        <button class="arrow next" id="hero-next" aria-label="Next highlight"><svg viewBox="0 0 44 58.76" aria-hidden="true"><path fill="currentColor" d="M44 29.38 0 0v58.76z"/></svg></button>
+      </div>
+      <span class="burst b2" aria-hidden="true"></span>
+      <span class="star s1" aria-hidden="true"></span><span class="star s2" aria-hidden="true"></span>
+      <button class="btn btn-yellow buy" id="buy">Buy Now</button>
+    </section>
+
+    <section class="menu-page">
+      <div class="menu-title">
+        <!-- wave traced from the Figma frame (darker red below the curve) -->
+        <svg viewBox="0 0 1512 518" preserveAspectRatio="none" aria-hidden="true"><path fill="#9a2424" d="M0 169 C 190 300, 380 383, 504 381 S 1010 200, 1323 125 S 1480 132, 1512 140 V518 H0 Z"/></svg>
+        <h1>Menu</h1>
+      </div>
+      <div class="menu-layout">
+        <nav class="rail" id="rail" aria-label="Menu categories"></nav>
+        <div id="menu"><p class="empty" style="color: var(--cream)">Loading the menu…</p></div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="js/common.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    // Icons for the Category Tab rail (cut from the Figma component)
+    const ICONS = { "What's New": 'new', Burgers: 'burgers', Hotdogs: 'hotdogs', Sides: 'sides', Milkshakes: 'milkshakes' };
+
+    function card(item) {
+      return `<article class="menu-card">
+        <div class="photo">
+          <img src="${esc(item.image_path || 'img/figma/logo-full.webp')}" alt="${esc(item.item_name)}" width="517" height="320" loading="lazy">
+        </div>
+        <div class="info">
+          <div><h3>${esc(item.item_name)}</h3><span class="price">${peso(item.price)}</span></div>
+          <button class="add-btn" data-id="${item.menu_item_id}" aria-label="Add ${esc(item.item_name)} to cart">+</button>
+        </div>
+        <p class="desc">${esc(item.description)}</p>
+      </article>`;
+    }
+
+    api('GET', '/api/menu').then(({ categories, items }) => {
+      // ---- hero carousel: the "What's New" items
+      const newCat = categories.find(c => c.category_name === "What's New");
+      const heroItems = items.filter(i => i.menu_category_id === newCat?.menu_category_id).sort(stickerOrder);
+      // Sticker box per item inside the 1430 x 640 carousel (x, y, width, height in Figma px)
+      const BOX = { 'XL Hot Honey Chicken Sandwich': [644, -76, 757, 757], 'Mozzarella Sticks': [582, -101, 858, 807], 'Cheesy Jalapeño Bombs': [637, -52, 748, 709] };
+      const box = i => BOX[i.item_name] || BOX['XL Hot Honey Chicken Sandwich'];
+      let h = 0;
+      document.getElementById('slides').innerHTML = heroItems.map((i, n) =>
+        `<img class="slide${n === 0 ? ' active' : ''}" src="${esc(STICKERS[i.item_name] || i.image_path)}" alt="${esc(i.item_name)}"
+          style="--x:${box(i)[0]};--y:${box(i)[1]};--w:${box(i)[2]};--h:${box(i)[3]}">`).join('');
+      const showHero = step => {
+        const slides = document.querySelectorAll('#slides .slide');
+        if (!slides.length) return;
+        slides[h].classList.remove('active');
+        h = (h + step + slides.length) % slides.length;
+        slides[h].classList.add('active');
+      };
+      document.getElementById('hero-prev').onclick = () => showHero(-1);
+      document.getElementById('hero-next').onclick = () => showHero(1);
+      document.getElementById('buy').onclick = () => {
+        if (!heroItems[h]) return;
+        Cart.add(heroItems[h]);
+        location.href = 'order.html';
+      };
+
+      // ---- sections: "What's New" (its category + items flagged new), then each other category
+      const sections = [{ id: 'whats-new', name: "What's New",
+        items: items.filter(i => i.is_new || i.menu_category_id === newCat?.menu_category_id) }];
+      for (const c of categories) {
+        if (c === newCat) continue;
+        const list = items.filter(i => i.menu_category_id === c.menu_category_id);
+        if (list.length) sections.push({ id: 'cat-' + c.menu_category_id, name: c.category_name, items: list });
+      }
+      document.getElementById('rail').innerHTML = sections.map(s => `
+        <a href="#${s.id}" title="${esc(s.name)}"><span class="ico" style="--icon: url(/img/figma/icon-${ICONS[s.name] || 'burgers'}.webp)" aria-hidden="true"></span>${esc(s.name)}</a>`).join('');
+      document.getElementById('menu').innerHTML = sections.map(s => `
+        <section aria-labelledby="${s.id}">
+          <h2 class="cat-title" id="${s.id}">${esc(s.name)}</h2>
+          <div class="menu-grid">${s.items.map(card).join('')}</div>
+        </section>`).join('');
+      revealOnScroll('.menu-card');
+
+      // Highlight the rail icon of the section on screen (Figma: active Category Tab is yellow)
+      const railLinks = [...document.querySelectorAll('#rail a')];
+      const titles = [...document.querySelectorAll('.cat-title')];
+      const markActive = () => {
+        let current = titles[0];
+        for (const t of titles) if (t.getBoundingClientRect().top < 220) current = t;   // last title above the line
+        railLinks.forEach(a => a.classList.toggle('active', a.hash === '#' + current.id));
+      };
+      addEventListener('scroll', markActive, { passive: true });
+      markActive();
+
+      document.getElementById('menu').addEventListener('click', e => {
+        const btn = e.target.closest('.add-btn');
+        if (!btn) return;
+        const item = items.find(i => i.menu_item_id === Number(btn.dataset.id));
+        Cart.add(item);
+        toast(`${item.item_name} added. Cart: ${Cart.count()} item(s).`);
+      });
+    }).catch(err => document.getElementById('menu').innerHTML = `<p class="empty">${esc(err.message)}</p>`);
+  </script>
+</body>
+</html>

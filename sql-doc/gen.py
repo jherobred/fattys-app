@@ -193,3 +193,16 @@ dark = (f'<table style="border-collapse:collapse;width:100%;border:1px solid {BG
         f'<td style="background-color:{BG};padding:10pt;border:1px solid {BG};">{code_block(full)}</td></tr></table>')
 open(os.path.join(OUT, '12_FULL_SCHEMA.html'), 'w', encoding='utf-8').write(
     doc(f'<h2>Full schema (no comments)</h2><p>The whole <span style="font-family:\'Roboto Mono\',monospace;">db/schema.sql</span> in run order. Copy all of it into MySQL Workbench to build the database.</p>{dark}'))
+
+# Full schema WITH comments, dark style like the FULL_SCHEMA tab
+FG = '#e4e6ea'; KW = '#c678dd'; NAME = '#61afef'; NUM = '#5ee0c8'
+STR = '#98dc6a'; COM = '#80858d'; BR = ['#ffd700', '#da70d6', '#179fff']
+allc = ['-- Fatty\'s American Diner: the whole fattys_db schema, with comments.',
+        '-- Run it top to bottom. It wipes and recreates the database, then creates the 11 tables',
+        '-- in the order their foreign keys need (parents before children).', ''] + \
+       [l for l in setup if l.strip()] + ['']
+for name, lines in tables:
+    allc += commented(name, lines) + ['']
+open(os.path.join(OUT, '13_FULL_SCHEMA_COMMENTED.html'), 'w', encoding='utf-8').write(
+    doc(f'<h2>Full schema (with comments)</h2><p>The whole <span style="font-family:\'Roboto Mono\',monospace;">db/schema.sql</span> in run order, with the same comments as the table tabs. MySQL skips the comment lines, so this also runs as is.</p>'
+        f'<table style="border-collapse:collapse;width:100%;border:1px solid {BG};"><tr><td style="background-color:{BG};padding:10pt;border:1px solid {BG};">{code_block(allc)}</td></tr></table>'))

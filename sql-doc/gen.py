@@ -182,3 +182,14 @@ print([t[0] for t in tables])
 os.makedirs(os.path.join(OUT, '..', 'sql'), exist_ok=True)
 for i, (name, lines) in enumerate(tables, 1):
     open(os.path.join(OUT, '..', 'sql', f'{i:02d}_{name}.sql'), 'w', encoding='utf-8').write('\n'.join(commented(name, lines)) + '\n')
+
+# Tab 13: the whole schema without comments, in the dark style of the reference screenshot
+BG = '#191919'; FG = '#e4e6ea'; KW = '#c678dd'; NAME = '#61afef'; NUM = '#5ee0c8'
+STR = '#98dc6a'; BR = ['#ffd700', '#da70d6', '#179fff']
+full = [l for l in src if not l.lstrip().startswith('--')]
+while full and not full[0].strip():
+    full.pop(0)
+dark = (f'<table style="border-collapse:collapse;width:100%;border:1px solid {BG};"><tr>'
+        f'<td style="background-color:{BG};padding:10pt;border:1px solid {BG};">{code_block(full)}</td></tr></table>')
+open(os.path.join(OUT, '12_FULL_SCHEMA.html'), 'w', encoding='utf-8').write(
+    doc(f'<h2>Full schema (no comments)</h2><p>The whole <span style="font-family:\'Roboto Mono\',monospace;">db/schema.sql</span> in run order. Copy all of it into MySQL Workbench to build the database.</p>{dark}'))
